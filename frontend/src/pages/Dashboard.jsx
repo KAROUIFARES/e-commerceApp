@@ -40,7 +40,7 @@ export default function Dashboard() {
       <h1>Dashboard</h1>
       <div className="kpis">
         <a className="card kpi" href="#/clients">
-          <span>زبون</span>
+          <span>7arif</span>
           <strong>{customers.total}</strong>
         </a>
         <a className="card kpi" href="#/produits">
@@ -60,7 +60,7 @@ export default function Dashboard() {
 
       <div className="two-cols">
         <div className="card">
-          <h2>Commandes par statut</h2>
+          {/* <h2>Commandes par statut</h2> */}
           {Object.entries(stats.byStatus).map(([status, count]) => (
             <div key={status} className="bar-row">
               <span>{ORDER_STATUS[status]}</span>
