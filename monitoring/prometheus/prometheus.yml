@@ -1,0 +1,32 @@
+global:
+  scrape_interval: 15s            # fréquence de lecture des cibles (par défaut)
+  evaluation_interval: 15s        # fréquence d'évaluation des règles d'alerte
+
+rule_files:
+  - /etc/prometheus/alert.rules.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']     # nom du conteneur sur le réseau « monitoring »
+
+scrape_configs:
+  # Prometheus se surveille lui-même.
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Jenkins : métriques publiées par le plugin « Prometheus metrics » sur /prometheus.
+  - job_name: jenkins
+    metrics_path: /prometheus
+    scrape_interval: 30s
+    scrape_timeout: 25s           # Jenkins peut répondre lentement pendant un build
+    static_configs:
+      # Jenkins tourne sur l'hôte : « localhost » désignerait le conteneur Prometheus.
+      - targets: ['host.docker.internal:8080']
+
+  # cAdvisor : consommation des conteneurs.
+  - job_name: cadvisor
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['cadvisor:8080']

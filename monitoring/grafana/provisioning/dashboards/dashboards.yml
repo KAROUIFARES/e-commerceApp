@@ -1,0 +1,11 @@
+# Charge automatiquement les dashboards JSON du dossier /var/lib/grafana/dashboards.
+apiVersion: 1
+
+providers:
+  - name: ecommerce
+    folder: E-commerce
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,13 @@
+# Source de données créée automatiquement au démarrage de Grafana.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    # Grafana joint Prometheus par son nom de conteneur sur le réseau « monitoring »
+    # (et non localhost, qui désignerait le conteneur Grafana lui-même).
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true

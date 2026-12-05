@@ -1,0 +1,94 @@
+# =============================================================================
+# Pile de surveillance : cAdvisor, Prometheus, Alertmanager, Grafana
+#
+# Lancement (depuis la racine du dépôt, dans la VM) :
+#   cp monitoring/alertmanager/alertmanager.example.yml monitoring/alertmanager/alertmanager.yml
+#   # éditer alertmanager.yml (adresses + mot de passe d'application), puis :
+#   docker compose -f monitoring/docker-compose.yml up -d
+#
+# Le réseau « monitoring » est partagé avec les conteneurs lancés à la main
+# (docker network create monitoring) : il est déclaré « external ».
+# =============================================================================
+name: monitoring
+
+services:
+  # --- Exporteur : consommation CPU / mémoire / réseau de chaque conteneur ----
+  cadvisor:
+    # Docker 29 stocke les images via containerd : cAdvisor >= 0.54 est requis
+    # (les versions antérieures ne voient aucun conteneur).
+    image: ghcr.io/google/cadvisor:0.55.1
+    container_name: cadvisor
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    command:
+      - --docker_only=true            # ne mesure que les conteneurs Docker
+      - --housekeeping_interval=30s   # une mesure toutes les 30 s (allège la VM)
+    volumes:
+      - /:/rootfs:ro                  # système de fichiers de l'hôte
+      - /var/run:/var/run:ro          # sockets Docker / containerd (noms des conteneurs)
+      - /sys:/sys:ro                  # compteurs des cgroups
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    networks: [monitoring]
+    # Pas de port publié : 8080 est déjà utilisé par Jenkins sur l'hôte.
+
+  # --- Collecte, stockage et évaluation des alertes ---------------------------
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    restart: unless-stopped
+    extra_hosts:
+      # Jenkins tourne sur l'hôte (pas dans un conteneur) : ce nom le désigne.
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
+      - prometheus-data:/prometheus   # historique des métriques
+    networks: [monitoring]
+    depends_on: [cadvisor]
+
+  # --- Regroupement et envoi des alertes par e-mail ---------------------------
+  alertmanager:
+    image: prom/alertmanager
+    container_name: alertmanager
+    restart: unless-stopped
+    ports:
+      - "9093:9093"
+    volumes:
+      # Fichier NON versionné (contient le mot de passe d'application SMTP) :
+      # créé à partir de alertmanager.example.yml.
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    networks: [monitoring]
+
+  # --- Tableaux de bord ---------------------------------------------------------
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"                   # redirigé vers 3001 sous Windows (Vagrantfile)
+    volumes:
+      - grafana-data:/var/lib/grafana
+      # Provisionnement automatique : source Prometheus + dashboard des conteneurs.
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks: [monitoring]
+    depends_on: [prometheus]
+
+networks:
+  monitoring:
+    external: true                    # créé une fois : docker network create monitoring
+
+volumes:
+  # Noms fixes : réutilise les volumes déjà créés avec « docker run » (données conservées).
+  prometheus-data:
+    name: prometheus-data
+  alertmanager-data:
+    name: alertmanager-data
+  grafana-data:
+    name: grafana-data

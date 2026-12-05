@@ -5,3 +5,4 @@ dist/
 .env
 *.user
 .dev/
+monitoring/alertmanager/alertmanager.yml

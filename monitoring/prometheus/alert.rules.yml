@@ -1,0 +1,56 @@
+groups:
+  # ---------------------------------------------------------------- Jenkins
+  - name: jenkins
+    rules:
+      - alert: JenkinsDown
+        # « up » vaut 1 si la dernière lecture de la cible a réussi, 0 sinon.
+        expr: up{job="jenkins"} == 0
+        for: 1m                       # état « Pending » pendant 1 min avant « Firing »
+        labels:
+          severity: critical
+        annotations:
+          summary: "Jenkins est injoignable"
+          description: "Prometheus n'arrive plus à lire les métriques de Jenkins depuis 1 minute."
+
+      - alert: JenkinsBuildFailed
+        # Résultat du dernier build : 0 SUCCESS, 1 UNSTABLE, 2 FAILURE, 3 NOT_BUILT, 4 ABORTED.
+        expr: default_jenkins_builds_last_build_result_ordinal == 2
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Échec du job {{ $labels.jenkins_job }}"
+          description: "Le dernier build du job {{ $labels.jenkins_job }} a échoué."
+
+  # ------------------------------------------------------------- Conteneurs
+  - name: containers
+    rules:
+      - alert: ContainerDown
+        # Nombre de conteneurs de l'application vus par cAdvisor ;
+        # « or vector(0) » donne 0 quand aucun n'existe.
+        expr: (count(container_last_seen{name=~"ecomm.*"}) or vector(0)) < 9
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Un conteneur de l'application est arrêté"
+          description: "Seulement {{ $value }} conteneurs ecomm-* sur 9 sont actifs."
+
+      - alert: ContainerHighMemory
+        expr: container_memory_working_set_bytes{name=~"ecomm.*"} > 512 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mémoire élevée : {{ $labels.name }}"
+          description: "{{ $labels.name }} utilise plus de 512 Mio depuis 5 minutes."
+
+      - alert: ContainerHighCPU
+        # % d'un cœur, moyenné sur 2 minutes.
+        expr: sum by (name) (rate(container_cpu_usage_seconds_total{name=~"ecomm.*"}[2m])) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU élevé : {{ $labels.name }}"
+          description: "{{ $labels.name }} dépasse 80 % d'un cœur depuis 5 minutes."

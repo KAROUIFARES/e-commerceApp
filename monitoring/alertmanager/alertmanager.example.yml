@@ -1,0 +1,30 @@
+# Modèle de configuration d'Alertmanager.
+#
+#   cp alertmanager.example.yml alertmanager.yml
+#
+# puis remplacer les adresses et le mot de passe dans alertmanager.yml.
+# alertmanager.yml est ignoré par git : il contient un secret, ne jamais le pousser.
+#
+# Google (Gmail ou Google Workspace) exige un MOT DE PASSE D'APPLICATION
+# (https://myaccount.google.com/apppasswords, validation en deux étapes active) :
+# le mot de passe normal du compte est refusé (erreur 534).
+
+global:
+  smtp_smarthost: 'smtp.gmail.com:587'                    # serveur d'envoi Google (STARTTLS)
+  smtp_from: 'adresse.expediteur@example.com'
+  smtp_auth_username: 'adresse.expediteur@example.com'    # même compte que l'expéditeur
+  smtp_auth_password: 'MOT_DE_PASSE_APPLICATION'          # 16 lettres, sans espaces
+  smtp_require_tls: true
+
+route:
+  receiver: email
+  group_by: ['alertname']    # un seul e-mail pour les alertes de même nom
+  group_wait: 30s            # attente avant le premier envoi d'un groupe
+  group_interval: 5m         # délai avant de signaler du nouveau dans un groupe déjà notifié
+  repeat_interval: 3h        # rappel tant que l'alerte dure
+
+receivers:
+  - name: email
+    email_configs:
+      - to: 'adresse.destinataire@example.com'
+        send_resolved: true  # e-mail aussi lorsque le problème est résolu
