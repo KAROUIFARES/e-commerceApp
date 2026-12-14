@@ -5,6 +5,19 @@ avec un frontend **React**. Le projet couvre toute la chaîne DevOps : conteneur
 orchestration **Docker Compose**, pipeline **Jenkins** (build → Docker Hub → déploiement) et
 surveillance continue avec **Prometheus**, **Grafana**, **cAdvisor** et **Alertmanager**.
 
+## Démo
+
+| Tableau de bord vendeur | Pipeline Jenkins |
+|---|---|
+| ![Dashboard de l'application](docs/demo/02-dashboard.jpg) | ![Pipeline Jenkins au vert](docs/demo/06-jenkins-pipeline.jpg) |
+
+| Cibles Prometheus | Règles d'alerte |
+|---|---|
+| ![Cibles Prometheus UP](docs/demo/07-prometheus-targets.jpg) | ![Règles d'alerte Prometheus](docs/demo/08-prometheus-alertes.jpg) |
+
+Autres écrans : [connexion](docs/demo/01-connexion.jpg) · [clients](docs/demo/03-clients.jpg) · [produits](docs/demo/04-produits.jpg) · [commandes](docs/demo/05-commandes.jpg).
+Les données affichées sont fictives, créées par [`docs/demo/seed-demo.ps1`](docs/demo/seed-demo.ps1).
+
 ## Architecture
 
 ```text
