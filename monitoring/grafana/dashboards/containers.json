@@ -37,7 +37,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(container_last_seen{name=~\"ecomm.*\"})",
+          "expr": "count(time() - container_last_seen{name=~\"ecomm.*\"} < 60)",
           "instant": true
         }
       ],

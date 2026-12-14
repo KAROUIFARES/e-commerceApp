@@ -258,7 +258,7 @@ groups:
         # Nombre de conteneurs « ecomm » encore vus par cAdvisor.
         # Si aucun n'existe, count() ne renvoie rien : « or vector(0) » le remplace
         # par 0 pour que l'alerte se déclenche quand même.
-        expr: (count(container_last_seen{name=~"ecomm.*"}) or vector(0)) < 9
+        expr: (count(time() - container_last_seen{name=~"ecomm.*"} < 60) or vector(0)) < 9
         for: 1m
         labels:
           severity: critical
@@ -389,7 +389,7 @@ up{job="jenkins"}
 count by (name) (container_memory_working_set_bytes)
 
 # Nombre de conteneurs de l'application actifs (attendu : 9)
-count(container_last_seen{name=~"ecomm.*"})
+count(time() - container_last_seen{name=~"ecomm.*"} < 60)
 ```
 
 ---
@@ -557,7 +557,7 @@ sum(container_memory_working_set_bytes{name=~"ecomm.*"}) / scalar(machine_memory
 time() - container_start_time_seconds{name=~"ecomm.*"}
 
 # Nombre de conteneurs actifs
-count(container_last_seen{name=~"ecomm.*"})
+count(time() - container_last_seen{name=~"ecomm.*"} < 60)
 ```
 
 Contrôle instantané, sans Grafana :
@@ -642,7 +642,7 @@ docker exec alertmanager amtool alert add AlerteTest severity=info \
 | Pas d'e-mail, erreur `535` | `docker logs --since 2m alertmanager` | Adresse ou mot de passe d'application faux |
 | Pas d'e-mail, erreur `534` | idem | Mot de passe normal utilisé → mot de passe d'application |
 | Fichier modifié sans effet | `docker exec alertmanager cat /etc/alertmanager/alertmanager.yml` | `docker restart <conteneur>` après chaque modification |
-| `ContainerDown` alors que tout tourne | `count(container_last_seen{name=~"ecomm.*"})` | Adapter le `9` de la règle au nombre réel de conteneurs |
+| `ContainerDown` alors que tout tourne | `count(time() - container_last_seen{name=~"ecomm.*"} < 60)` | Adapter le `9` de la règle au nombre réel de conteneurs |
 
 ---
 

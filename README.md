@@ -7,15 +7,19 @@ surveillance continue avec **Prometheus**, **Grafana**, **cAdvisor** et **Alertm
 
 ## Démo
 
+![Démonstration : application, pipeline Jenkins et surveillance](docs/demo/demo.gif)
+
+**Chaîne DevOps :** Git / GitHub → Jenkins → Docker / Docker Hub → Docker Compose → cAdvisor → Prometheus → Alertmanager (e-mail), sur une VM Ubuntu provisionnée avec Vagrant.
+
 | Tableau de bord vendeur | Pipeline Jenkins |
 |---|---|
 | ![Dashboard de l'application](docs/demo/02-dashboard.jpg) | ![Pipeline Jenkins au vert](docs/demo/06-jenkins-pipeline.jpg) |
 
-| Cibles Prometheus | Règles d'alerte |
+| Cibles Prometheus | Alerte déclenchée |
 |---|---|
-| ![Cibles Prometheus UP](docs/demo/07-prometheus-targets.jpg) | ![Règles d'alerte Prometheus](docs/demo/08-prometheus-alertes.jpg) |
+| ![Cibles Prometheus UP](docs/demo/07-prometheus-targets.jpg) | ![ContainerDown en Firing](docs/demo/10-alerte-firing.jpg) |
 
-Autres écrans : [connexion](docs/demo/01-connexion.jpg) · [clients](docs/demo/03-clients.jpg) · [produits](docs/demo/04-produits.jpg) · [commandes](docs/demo/05-commandes.jpg).
+Autres écrans : [connexion](docs/demo/01-connexion.jpg) · [clients](docs/demo/03-clients.jpg) · [produits](docs/demo/04-produits.jpg) · [commandes](docs/demo/05-commandes.jpg) · [build en cours](docs/demo/09-jenkins-en-cours.jpg) · [règles d'alerte](docs/demo/08-prometheus-alertes.jpg) · [Alertmanager](docs/demo/11-alertmanager.jpg).
 Les données affichées sont fictives, créées par [`docs/demo/seed-demo.ps1`](docs/demo/seed-demo.ps1).
 
 ## Architecture

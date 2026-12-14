@@ -28,7 +28,7 @@ groups:
       - alert: ContainerDown
         # Nombre de conteneurs de l'application vus par cAdvisor ;
         # « or vector(0) » donne 0 quand aucun n'existe.
-        expr: (count(container_last_seen{name=~"ecomm.*"}) or vector(0)) < 9
+        expr: (count(time() - container_last_seen{name=~"ecomm.*"} < 60) or vector(0)) < 9
         for: 1m
         labels:
           severity: critical
